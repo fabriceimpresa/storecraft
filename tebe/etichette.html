@@ -1651,7 +1651,20 @@
         useCORS: true,
         logging: false
       });
-      return canvas.toDataURL('image/png').split(',')[1];
+      // Stampa un po' più grande (28 novembre 2026): DYMO Connect adatta l'immagine all'area stampabile
+      // dell'etichetta (circa 53,5 × 27 mm) e a limitarla è l'altezza: togliendo lo stesso bianco sopra e sotto,
+      // DYMO stampa tutto il 4% più grande, senza ricampionare. Il 4% tiene l'inchiostro di ogni etichetta
+      // dentro l'area stampabile (la più stretta è Promo 50+50).
+      const ZOOM_DYMO = 1.04;
+      const alto = Math.round(canvas.height / ZOOM_DYMO);
+      const out = doc.createElement('canvas');
+      out.width = canvas.width;
+      out.height = alto;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, out.width, out.height);
+      octx.drawImage(canvas, 0, -Math.round((canvas.height - alto) / 2));
+      return out.toDataURL('image/png').split(',')[1];
     }
 
     function buildPrintDocument(labelHTML, autoPrint) {
