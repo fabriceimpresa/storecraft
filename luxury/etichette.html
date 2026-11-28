@@ -203,9 +203,9 @@
     .tpl-final .brand-text-fallback { font-size: 26px; }
     .tpl-final .qr-container { width: 96px; height: 96px; margin-right: 8px; display: flex; align-items: center; justify-content: center; }
     .tpl-final .qr-container img, .tpl-final .qr-container canvas { width: 96px !important; height: 96px !important; }
-    .tpl-final .label-bottom { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 18px; width: 100%; }
+    .tpl-final .label-bottom { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 12px 18px; width: 100%; box-sizing: border-box; }   /* testo e prezzo a 2 mm dai bordi (28 novembre 2026) */
     .tpl-final .custom-text-box { display: flex; align-items: flex-end; margin-bottom: 4px; }
-    .tpl-final .custom-text-val { font-size: 34px; font-weight: 400; letter-spacing: -0.3px; text-transform: uppercase; color: #000; line-height: 1; }
+    .tpl-final .custom-text-val { font-size: 34px; font-weight: 400; letter-spacing: -0.3px; text-transform: uppercase; color: #000; line-height: 1; white-space: nowrap; }
     .tpl-final .price-box { display: flex; flex-direction: column; align-items: flex-end; }
     .tpl-final .price-label { font-size: 21px; line-height: 1; margin-bottom: 2px; text-align: right; }
     .tpl-final .price-val { font-size: 51px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
@@ -552,7 +552,7 @@
 
       <div class="form-group" id="groupCustomText" style="display:none;">
         <label id="lblCustomTextTitle">Testo Personalizzato / Etichetta</label>
-        <input type="text" id="inputCustomText" class="form-control" value="FINAL PRICE" oninput="updateLabel()">
+        <input type="text" id="inputCustomText" class="form-control" value="FINAL PRICE" maxlength="13" oninput="updateLabel()">
       </div>
 
       <div class="form-group" id="groupProdName" style="display:none;">
@@ -1039,6 +1039,25 @@
         }
         adjustFinalPriceFontSize();
       }
+      if (currentTemplateKey === 'final') adattaFinalPrice(document);
+    }
+
+    // Final Price: il testo libero sta sempre su una riga (al massimo 13 caratteri) e almeno 2 mm prima del prezzo;
+    // se con un prezzo lungo (4 cifre) non ci sta, si rimpicciolisce quanto basta (28 novembre 2026).
+    // La stessa funzione gira nell'anteprima e nel documento di stampa.
+    function adattaFinalPrice(doc) {
+      var etichetta = doc.querySelector('.tpl-final');
+      if (!etichetta) return;
+      var testo = etichetta.querySelector('.custom-text-val');
+      var prezzo = etichetta.querySelector('.price-val');
+      if (!testo || !prezzo || !etichetta.offsetWidth) return;
+      testo.style.removeProperty('font-size');
+      var scala = etichetta.getBoundingClientRect().width / etichetta.offsetWidth || 1;
+      var dueMm = 2 / 57 * etichetta.offsetWidth;
+      var bordo = function (el, lato) { var r = doc.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect()[lato] / scala; };
+      for (var giro = 0; giro < 40 && bordo(prezzo, 'left') - bordo(testo, 'right') < dueMm; giro++) {
+        testo.style.setProperty('font-size', (parseFloat(getComputedStyle(testo).fontSize) * 0.97) + 'px', 'important');
+      }
     }
 
     function onLogoError() {
@@ -1300,9 +1319,9 @@
             .tpl-final .brand-text-fallback { font-size: 10pt; }
             .tpl-final .qr-container { width: 12mm; height: 12mm; margin-right: 1mm; display: flex; align-items: center; justify-content: center; }
             .tpl-final .qr-container img, .tpl-final .qr-container canvas { width: 12mm !important; height: 12mm !important; }
-            .tpl-final .label-bottom { display: flex; justify-content: space-between; align-items: flex-end; height: 13mm; padding-bottom: 2.5mm; width: 100%; }
+            .tpl-final .label-bottom { display: flex; justify-content: space-between; align-items: flex-end; height: 13mm; padding: 0 1.58mm 2.5mm; width: 100%; box-sizing: border-box; }   /* testo e prezzo a 2 mm dai bordi (28 novembre 2026) */
             .tpl-final .custom-text-box { display: flex; align-items: flex-end; margin-bottom: 0.6mm; }
-            .tpl-final .custom-text-val { font-size: 12pt; font-weight: 400; text-transform: uppercase; line-height: 1; letter-spacing: -0.3px; }
+            .tpl-final .custom-text-val { font-size: 12pt; font-weight: 400; text-transform: uppercase; line-height: 1; letter-spacing: -0.3px; white-space: nowrap; }
             .tpl-final .price-box { display: flex; flex-direction: column; align-items: flex-end; }
             .tpl-final .price-label { font-size: 7.5pt; line-height: 1; margin-bottom: 0.5mm; }
             .tpl-final .price-val { font-size: 18pt; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
@@ -1393,7 +1412,8 @@
                   });
                 }
               });
-            });
+            }).then(function () { return document.fonts ? document.fonts.ready : null; })
+              .then(function () { (${adattaFinalPrice.toString()})(document); });
           <\/script>
           ${autoPrint ? `<script>
             window.onload = function() {
