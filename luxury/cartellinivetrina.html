@@ -114,6 +114,20 @@
       transform-origin: top center;
     }
 
+    /* Anteprima a schermo (dal 28 novembre 2026, versione 1.2.82): intorno al foglio il bianco della carta A4 con i
+       margini veri della stampa (@page con 4 mm di margine, foglio di 282 mm centrato: 4 mm sopra, 7,5 mm ai lati,
+       10 mm sotto), così i cartellini si vedono dove escono sulla carta. In pixel interi (15, 28 e 37 px, circa 4, 7,4
+       e 9,8 mm): con i mm il foglio si spostava di mezzo pixel e la foto della lista di stampa arrotondava diversamente
+       qualche riga sottile. Solo a schermo e non nella vista telefono: la stampa e la foto della lista di stampa usano
+       soltanto le regole @media print, che hanno tutte le misure del foglio. */
+    @media screen and (min-width: 761px), screen and (pointer: fine) {
+      .sheet-wrap { background: #ffffff; padding: 15px 28px 37px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+      /* L'ombra sta sulla carta, non sul foglio (che sta dentro la carta): con il tema chiaro pannello.css mette al
+         foglio un'ombra con !important, che dentro la carta si vedeva come una striscia grigia sotto i cartellini. */
+      .sheet-wrap > #printable-grid { box-shadow: none !important; }
+      :root[data-interface-theme="light"] .sheet-wrap { box-shadow: 0 2px 6px rgba(40, 34, 28, .24); }
+    }
+
     /* CARTELLINO */
     .cartellino {
       border: 8px solid #000000;
@@ -200,6 +214,12 @@
         width: 282mm !important; 
         height: 196mm !important; 
         max-height: 196mm !important;
+        /* Tutte le misure del foglio stanno qui, senza dipendere dalle regole dello schermo (28 novembre 2026). */
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        grid-template-rows: repeat(2, 1fr) !important;
+        padding: 5mm 16mm !important;
+        gap: 3mm 0mm !important;
         page-break-after: avoid;
         page-break-inside: avoid;
         -webkit-print-color-adjust: exact;

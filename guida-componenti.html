@@ -186,7 +186,7 @@
     </div>
   </header>
   <!-- data dell'ultimo aggiornamento della guida: si cambia a ogni modifica (regola in AGENTS.md, Verifica delle modifiche) -->
-  <p class="aggiornamento">ultimo aggiornamento: 28 novembre 2026 · versione 1.2.81</p>
+  <p class="aggiornamento">ultimo aggiornamento: 28 novembre 2026 · versione 1.2.82</p>
 
   <nav class="indice">
     <a href="#regole">Regole comuni</a><a href="#pagina">Struttura di una pagina</a><a href="#campionario">Pannello degli strumenti</a>
@@ -479,7 +479,7 @@
   <table class="tipo">
     <tr><th>Voce</th><th>Dettaglio</th></tr>
     <tr><td>Pagine</td><td>Luxury: <code>cartellinivetrina</code>, <code>cartellinipromo</code>, <code>cartelliniquadrati</code> · TEBE: <code>cartellinilxry</code> (modello di Cartellini Vetrina), <code>cartellinitebe</code> (modello dei Quadrati)</td></tr>
-    <tr><td>Foglio</td><td>A4 orizzontale <code>.a4-landscape #printable-grid</code> dentro <code>.sheet-wrap</code>: 8 cartellini (Vetrina, Promo) o 12 quadrati da 60 mm; stampa a 4 mm dall'alto e 7,5 mm da sinistra</td></tr>
+    <tr><td>Foglio</td><td>A4 orizzontale <code>.a4-landscape #printable-grid</code> dentro <code>.sheet-wrap</code>: 8 cartellini (Vetrina, Promo) o 12 quadrati da 60 mm; stampa a 4 mm dall'alto e 7,5 mm da sinistra. Le misure del foglio (griglia, spazi, margini interni) stanno tutte nelle regole <code>@media print</code>. A schermo, sul computer, <code>.sheet-wrap</code> fa da carta A4 intera (margini in pixel interi, 15 · 28 · 37 px, perché la foto della lista di stampa resti identica), così i cartellini si vedono dove escono sulla carta (dal 28 novembre 2026, versione 1.2.82)</td></tr>
     <tr><td>Pannello</td><td>linguette <code>#tabs-container</code> (#1, #2… con la casella per escludere un cartellino dalla stampa) e un riquadro <code>#editorPanel</code> «Modifica Cartellino #N» con i quattro blocchi, più compatti (tra i blocchi lo spazio dei campi); largo 360 px; tasto STAMPA FOGLIO A4</td></tr>
     <tr><td>Moduli</td><td>come i cartelli, più <code>menu-brand-cartellini.js</code> (BRAND e Loghi Personali); <code>data-layout="cartellini"</code>: sul telefono il cartellino scelto ingrandito e la lente</td></tr>
     <tr><td>Stato</td><td><code>cardsData</code>: un oggetto per cartellino</td></tr>
