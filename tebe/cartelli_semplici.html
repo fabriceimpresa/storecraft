@@ -80,6 +80,8 @@
       letter-spacing: -0.05em;
       text-align: center;
       white-space: nowrap;
+      display: flex;              /* sempre centrato, anche se il testo fosse più largo del riquadro (28 novembre 2026) */
+      justify-content: center;
     }
 
     .card-price {
@@ -169,7 +171,7 @@
             </select>
           </div>
           <label for="descFree">Testo Libero</label>
-          <input type="text" id="descFree" value="tutto" maxlength="37" placeholder="-- Testo Libero --" oninput="updateCards()">
+          <input type="text" id="descFree" value="tutto" maxlength="30" placeholder="-- Testo Libero (max 30 caratteri) --" oninput="updateCards()">
         </div>
 
         <div class="form-group">
@@ -236,11 +238,16 @@
         : longPresetTitles.has(normalizedTitle)
           ? 26 * 96 / 72
           : 45 * 96 / 72;
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d');
-      context.font = `${baseFontSize}px Arial`;
-      const textWidth = context.measureText(title).width;
-      return textWidth > maxWidth ? Math.max(38 * 96 / 72, baseFontSize * maxWidth / textWidth) : baseFontSize;
+      // Larghezza vera, con la spaziatura stretta (-0.05em) con cui viene stampato: prima si misurava senza e i testi
+      // lunghi si rimpicciolivano anche quando ci stavano (28 novembre 2026).
+      const probe = document.createElement('span');
+      probe.className = 'card-title';
+      probe.style.cssText = `position:absolute;visibility:hidden;width:auto;max-width:none;display:inline;font-size:${baseFontSize}px`;
+      probe.textContent = title;
+      document.body.appendChild(probe);
+      const textWidth = probe.getBoundingClientRect().width;
+      probe.remove();
+      return textWidth > maxWidth ? Math.max(20 * 96 / 72, baseFontSize * maxWidth / textWidth) : baseFontSize;
     }
 
     function updateCards() {
