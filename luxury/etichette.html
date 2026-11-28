@@ -552,7 +552,7 @@
 
       <div class="form-group" id="groupCustomText" style="display:none;">
         <label id="lblCustomTextTitle">Testo Personalizzato / Etichetta</label>
-        <input type="text" id="inputCustomText" class="form-control" value="FINAL PRICE" maxlength="13" oninput="updateLabel()">
+        <input type="text" id="inputCustomText" class="form-control" value="FINAL PRICE" oninput="updateLabel()">
       </div>
 
       <div class="form-group" id="groupProdName" style="display:none;">
@@ -766,6 +766,9 @@
     function setTemplate(key) {
       if (!TEMPLATES[key]) return;
       currentTemplateKey = key;
+      // Il limite di 13 caratteri vale solo per la Final Price (testo su una riga); le altre etichette restano come prima.
+      const customTextInput = document.getElementById('inputCustomText');
+      if (key === 'final') customTextInput.maxLength = 13; else customTextInput.removeAttribute('maxlength');
 
       document.querySelectorAll('.template-card').forEach(card => card.classList.remove('active'));
       const activeCard = document.getElementById(`card-tpl-${key}`);

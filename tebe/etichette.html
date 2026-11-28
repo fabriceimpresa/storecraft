@@ -257,7 +257,7 @@
     .tpl-outlet .price-label { font: 300 30px/1 'Bodoni Std', serif; letter-spacing: -0.5px; }
     .tpl-outlet .price-val { position: relative; top: 10px; left: -20px; transform-origin: right bottom; font: 300 60px/1 'Bodoni Std', serif; letter-spacing: -1.5px; -webkit-text-stroke: 0.35px #fff; paint-order: fill stroke; white-space: nowrap; }
     .tpl-outlet.tpl-outlet-promo .label-bottom { justify-content: space-between; align-items: baseline; margin-top: 30px; padding: 0 8px 0 10px; }
-    .tpl-outlet.tpl-outlet-promo .promo-description { min-width: 0; max-width: 58%; overflow: hidden; font: 300 var(--promo-description-size-screen, 42px)/1 'Bodoni Std', serif; letter-spacing: -0.02em; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .tpl-outlet.tpl-outlet-promo .promo-description { min-width: 0; max-width: 58%; overflow: hidden; font: 300 var(--promo-description-size-screen, 42px)/1.3 'Bodoni Std', serif; letter-spacing: -0.02em; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
     .tpl-outlet.tpl-outlet-promo .price-box { flex: 0 0 auto; width: auto; align-items: baseline; justify-content: flex-end; gap: 8px; text-align: right; }
     .tpl-outlet.tpl-outlet-promo .price-val { top: 0; left: 0; font-size: 46px; }
 
@@ -1155,6 +1155,40 @@
       elemOutlet.style.setProperty('--final-price-size-print', printSize);
     }
 
+
+    // Etichette che non devono mai uscire né toccarsi (28 novembre 2026). Doppio Prezzo: i prezzi lunghi (es. 1299,00) si
+    // rimpiccioliscono finché restano dentro l'etichetta e staccati dallo sconto. Articolo: la descrizione si rimpicciolisce
+    // finché resta ad almeno 2 mm dal prezzo. Gira nell'anteprima e nel documento di stampa.
+    function sistemaSpaziEtichetta(doc) {
+      var etichetta = doc.querySelector('.print-wrapper') || doc.getElementById('labelPreview');
+      if (!etichetta || !etichetta.getBoundingClientRect().width) return;
+      var L = etichetta.getBoundingClientRect();
+      var mm = L.width / 57;
+      var R = function (el) { var r = doc.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+      var riduci = function (el) { el.style.setProperty('font-size', (parseFloat(getComputedStyle(el).fontSize) * 0.97) + 'px', 'important'); };
+      var doppio = doc.querySelector('.tpl-final');
+      var sconto = doppio && doppio.querySelector('.discount-val');
+      if (sconto) {
+        var prezzi = doppio.querySelectorAll('.price-val');
+        prezzi.forEach(function (p) { p.style.removeProperty('font-size'); });
+        for (var giro = 0; giro < 40 && prezzi.length === 2; giro++) {
+          var a = R(prezzi[0]), d = R(sconto), b = R(prezzi[1]);
+          var primo = a.left < L.left + 0.5 * mm || d.left - a.right < 0.5 * mm;
+          var secondo = b.left - d.right < 0.5 * mm;   // il prezzo finale è allineato a destra: conta solo lo sconto
+          if (!primo && !secondo) break;
+          if (primo) riduci(prezzi[0]);
+          if (secondo) riduci(prezzi[1]);
+        }
+      }
+      var articolo = doc.querySelector('.tpl-outlet-promo');
+      var descrizione = articolo && articolo.querySelector('.promo-description');
+      var prezzo = articolo && articolo.querySelector('.price-val');
+      if (descrizione && prezzo) {
+        descrizione.style.removeProperty('font-size');
+        for (var g = 0; g < 40 && R(prezzo).left - R(descrizione).right < 2 * mm; g++) riduci(descrizione);
+      }
+    }
+
     function adjustPromoDescriptionFontSize(root, isPrint = false) {
       const description = root?.querySelector('.promo-description');
       if (!description) return;
@@ -1330,6 +1364,7 @@
       if (currentTemplateKey === 'promo') {
         adjustPromoDescriptionFontSize(document.querySelector('#labelPreview .tpl-outlet-promo'));
       }
+      if (currentTemplateKey === 'final' || currentTemplateKey === 'promo') sistemaSpaziEtichetta(document);
       if (elemProd) elemProd.innerText = document.getElementById('inputProdName').value;
       if (elemCode) elemCode.innerText = document.getElementById('inputCode').value;
       if (elemPromo) {
@@ -1582,6 +1617,7 @@
         img.addEventListener('error', resolve, { once: true });
       })));
       if (doc.fonts) await doc.fonts.ready;
+      if (iframe.contentWindow.prontoSpazi) await iframe.contentWindow.prontoSpazi;
 
       // html2canvas ignora i filtri CSS: applica a mano il filter: brightness(0) dei loghi brand
       doc.querySelectorAll('.brand-logo-container img').forEach(img => {
@@ -1712,7 +1748,7 @@
             .tpl-outlet .price-val { position: relative; top: 1.6mm; left: -5mm; transform-origin: right bottom; font: 300 24pt/1 'Bodoni Std', serif; letter-spacing: -1.5px; -webkit-text-stroke: 0.25px #fff; paint-order: fill stroke; white-space: nowrap; }
             .tpl-outlet.price-four-digits .price-val { left: -2mm; }
             .tpl-outlet.tpl-outlet-promo .label-bottom { justify-content: space-between; align-items: baseline; margin-top: 2.5mm; padding: 0 1mm 0 1.25mm; }
-            .tpl-outlet.tpl-outlet-promo .promo-description { min-width: 0; max-width: 58%; overflow: hidden; font: 300 var(--promo-description-size-print, 17.5pt)/1 'Bodoni Std', serif; letter-spacing: -0.02em; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+            .tpl-outlet.tpl-outlet-promo .promo-description { min-width: 0; max-width: 58%; overflow: hidden; font: 300 var(--promo-description-size-print, 17.5pt)/1.3 'Bodoni Std', serif; letter-spacing: -0.02em; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
             .tpl-outlet.tpl-outlet-promo .price-box { flex: 0 0 auto; width: auto; align-items: baseline; justify-content: flex-end; gap: 1mm; text-align: right; }
             .tpl-outlet.tpl-outlet-promo .price-val { top: 0; left: 0; font-size: 19.5pt; }
 
@@ -1810,12 +1846,16 @@
           <div class="print-wrapper">
             ${labelHTML}
           </div>
+          <script>
+            window.prontoSpazi = (document.fonts ? document.fonts.ready : Promise.resolve())
+              .then(function () { (${sistemaSpaziEtichetta.toString()})(document); });
+          <\/script>
           ${autoPrint ? `<script>
             window.onload = function() {
-              setTimeout(function() {
+              window.prontoSpazi.then(function () { setTimeout(function() {
                 window.focus();
                 window.print();
-              }, 300);
+              }, 300); });
             };
           <\/script>` : ''}
         </body>
