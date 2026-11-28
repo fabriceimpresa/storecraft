@@ -476,7 +476,26 @@
           });
         }
       });
+      fitFinalPrices();
     }
+
+    // Il prezzo finale non è mai più largo della fascia rossa dei Cartellini Promo (51,2 mm, 2 mm dal bordo nero):
+    // i prezzi lunghi (es. € 6495,00) si rimpiccioliscono quanto basta, gli altri restano a 42pt (28 novembre 2026).
+    function fitFinalPrices() {
+      const bordoBianco = 2.02 * 96 / 25.4;
+      document.querySelectorAll('#printable-grid .final-price').forEach((element) => {
+        element.style.fontSize = '';
+        const card = element.closest('.cartellino');
+        if (!card || !card.clientWidth) return;
+        const maximumWidth = card.clientWidth - 2 * bordoBianco;
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const scale = card.getBoundingClientRect().width / card.offsetWidth || 1;
+        const width = range.getBoundingClientRect().width / scale;
+        if (width > maximumWidth) element.style.fontSize = `${parseFloat(getComputedStyle(element).fontSize) * maximumWidth / width}px`;
+      });
+    }
+    if (document.fonts) document.fonts.ready.then(fitFinalPrices);
 
     // Riporta nel pannello i valori del cartellino scelto con le linguette.
     function loadEditorData() {

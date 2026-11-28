@@ -191,8 +191,9 @@
       line-height: 1.1;
       display: inline-block;
       white-space: nowrap;
-      transform: translateY(1mm);
+      transform: translateY(0.93mm);   /* 3 mm dalla fascia colorata (28 novembre 2026) */
     }
+    .orig-price-row.has-discount { transform: translateY(0.97mm); }   /* con lo sconto: 3 mm dalla fascia (28 novembre 2026) */
     .orig-price-row.has-discount .orig-price-box {
       transform: translateY(0);
       animation: shift-original-price 0.3s ease-out both;
@@ -225,7 +226,8 @@
       line-height: 1.1;
       margin: 0;
       text-transform: none;
-      transform: translateY(0.6mm);
+      white-space: nowrap;   /* sempre su una riga (max 18 caratteri): con 2-3 righe il prezzo arrivava sul logo in basso */
+      transform: translateY(2.16mm);   /* 3 mm dalla fascia colorata (28 novembre 2026) */
     }
     .cartellino.is-black-event .discount-rate { color: var(--gold); }
     @keyframes shift-original-price {
@@ -287,6 +289,7 @@
       line-height: 0.95;
       letter-spacing: -0.04em;
       white-space: nowrap;
+      transform: translateY(1.82mm);   /* solo il prezzo, 3,6 mm dalla fascia colorata, come in Merdafix (28 novembre 2026) */
     }
 
     /* Logo Aziendale Rosso in basso */
@@ -416,7 +419,7 @@
             </select>
           </div>
           <label for="inp-desc">Testo Libero</label>
-          <input type="text" id="inp-desc" placeholder="-- Testo Libero --" oninput="onFieldInput('desc', this.value)">
+          <input type="text" id="inp-desc" maxlength="18" placeholder="-- Testo Libero (max 18 caratteri) --" oninput="onFieldInput('desc', this.value)">
         </div>
 
         <div class="form-group">
@@ -618,6 +621,44 @@
       });
 
       fitSaleBannerText();
+      fitArticleText();
+      fitFinalPrices();
+    }
+
+    // Il prezzo finale non è mai più largo della fascia rossa dei Cartellini Promo (51,2 mm, 2 mm dal bordo nero):
+    // i prezzi lunghi (es. € 6495,00) si rimpiccioliscono quanto basta, gli altri restano a 42pt (28 novembre 2026).
+    function fitFinalPrices() {
+      const bordoBianco = 2.02 * 96 / 25.4;
+      document.querySelectorAll('#printable-grid .final-price').forEach((element) => {
+        element.style.fontSize = '';
+        const card = element.closest('.cartellino');
+        if (!card || !card.clientWidth) return;
+        const maximumWidth = card.clientWidth - 2 * bordoBianco;
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const scale = card.getBoundingClientRect().width / card.offsetWidth || 1;
+        const width = range.getBoundingClientRect().width / scale;
+        if (width > maximumWidth) element.style.fontSize = `${parseFloat(getComputedStyle(element).fontSize) * maximumWidth / width}px`;
+      });
+    }
+    if (document.fonts) document.fonts.ready.then(fitFinalPrices);
+
+    // La descrizione resta su una riga: se un testo è più largo del cartellino si rimpicciolisce un poco.
+    function fitArticleText() {
+      document.querySelectorAll('#printable-grid .article-desc').forEach((element) => {
+        element.style.fontSize = '';
+        const maximumSize = 18 * (96 / 72);
+        const maximumWidth = element.closest('.cartellino').clientWidth * 0.9;
+        const style = getComputedStyle(element);
+        const context = document.createElement('canvas').getContext('2d');
+        let fontSize = maximumSize;
+        while (fontSize > 10 * (96 / 72)) {
+          context.font = `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
+          if (context.measureText(element.textContent).width <= maximumWidth) break;
+          fontSize -= 0.5;
+        }
+        element.style.fontSize = `${fontSize}px`;
+      });
     }
 
     function fitSaleBannerText() {
