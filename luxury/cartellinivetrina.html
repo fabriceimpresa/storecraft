@@ -369,6 +369,8 @@
       { id: 7, enabled: true, brand: 'MEIMEIJ.png', customLogoUrl: '', desc: 'Pantalone', usePreset: true, priceOrig: '', sconto: '', presetText: 'WINTER SALE', priceFinal: '30,00' },
       { id: 8, enabled: true, brand: 'FELEPPA.png', customLogoUrl: '', desc: 'Giubbino', usePreset: false, priceOrig: '310,00', sconto: '55', presetText: '', priceFinal: '139,50' }
     ];
+    // Il brand di partenza di ogni cartellino: torna scegliendo "-- Seleziona Brand --" (28 novembre 2026, come Merdafix).
+    const startBrands = cardsData.map(card => card.brand);
 
     let currentCardIdx = 0;
 
@@ -532,11 +534,13 @@
     }
 
     // Scegliere un brand ufficiale toglie il logo personale; scegliendo un logo personale il brand di prima
-    // resta salvato e torna togliendo il logo personale.
+    // resta salvato e torna togliendo il logo personale. "-- Seleziona Brand --" rimette il brand di partenza del
+    // cartellino, così il cartellino non resta mai senza logo.
     function onOfficialBrandChange() {
       const card = cardsData[currentCardIdx];
-      card.brand = document.getElementById('brandSelect').value;
+      card.brand = document.getElementById('brandSelect').value || startBrands[currentCardIdx];
       card.customLogoUrl = '';
+      document.getElementById('brandSelect').value = getLogoFilename(card.brand);
       document.getElementById('customBrandSelect').value = '';
       renderGrid();
     }
