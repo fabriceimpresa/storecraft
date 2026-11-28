@@ -128,16 +128,16 @@
     .bottom-logo { width: 48mm; min-width: 48mm; max-width: 48mm; height: 22mm; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 
     .red-banner { width: 100%; height: 44mm; background: #e00000; color: #fff; display: flex; align-items: center; justify-content: center; }
-    .main-promo { font-family: 'Nevis Project', sans-serif; font-size: 7.5rem; line-height: .9; letter-spacing: -0.05em; text-align: center; white-space: nowrap; max-width: 100%; color: #ffffff !important; }
-    .main-promo.discount-promo { font-size: 7rem; }
-    .main-promo.price-promo { font-size: 8.5rem; }
+    /* --fit (set by fitMainText) shrinks a long free text so it stays inside the red band; 1 = full size. */
+    .main-promo { font-family: 'Nevis Project', sans-serif; font-size: calc(7.5rem * var(--fit, 1)); line-height: .9; letter-spacing: -0.05em; text-align: center; white-space: nowrap; max-width: 100%; color: #ffffff !important; }
+    .main-promo.discount-promo { font-size: calc(7rem * var(--fit, 1)); }
+    .main-promo.price-promo { font-size: calc(8.5rem * var(--fit, 1)); }
     .bottom-block { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5mm; }
-    .secondary-promo { font-family: 'Nevis Project', sans-serif; font-size: 2.1rem; line-height: .95; letter-spacing: -0.05em; color: #e00000; text-transform: uppercase; text-align: center; }
-    /* La scritta sopra la fascetta ha sempre l'altezza di una riga normale, così la fascetta rossa sotto non si sposta:
-       un testo lungo (es. Fino ad esaurimento scorte, o il Testo Libero) diventa più piccolo e va su due righe dentro
-       la stessa altezza. */
+    /* La scritta sopra la fascetta (voce della lista o Testo Libero) ha sempre l'altezza di una riga normale, così la
+       fascetta rossa sotto non si sposta. Sta su una riga e non è mai più larga della fascetta: se serve si
+       rimpicciolisce (--fit, calcolato da fitMainText), altrimenti resta grande. */
+    .secondary-promo { font-family: 'Nevis Project', sans-serif; font-size: calc(2.1rem * var(--fit, 1)); line-height: .95; letter-spacing: -0.05em; color: #e00000; text-transform: uppercase; text-align: center; white-space: nowrap; }
     .secondary-promo { height: 2rem; display: flex; align-items: flex-end; justify-content: center; }
-    .secondary-promo.secondary-promo-small { font-size: 1rem; }
     .small-red-banner { background: #e00000; color: #fff; padding: 2mm 5mm; }
     .small-red-banner span { font-family: 'Nevis Project', sans-serif; font-size: 1.5rem; line-height: .95; letter-spacing: -0.05em; text-transform: uppercase; white-space: nowrap; color: #ffffff !important; }
 
@@ -252,7 +252,7 @@
       }
 
       .main-promo {
-        font-size: 6.8rem !important;
+        font-size: calc(6.8rem * var(--fit, 1)) !important;
         line-height: 1 !important;
       }
 
@@ -298,12 +298,8 @@
       }
 
       .secondary-promo {
-        font-size: 2rem !important;
+        font-size: calc(2rem * var(--fit, 1)) !important;
         height: 1.9rem !important;
-      }
-
-      .secondary-promo.secondary-promo-small {
-        font-size: .95rem !important;
       }
 
       .small-red-banner {
@@ -462,7 +458,7 @@
             </div>
           </div>
           <label for="mainFree1">Testo Libero</label>
-          <input id="mainFree1" type="text" placeholder="-- Testo Libero --" oninput="updateCards()">
+          <input id="mainFree1" type="text" maxlength="22" placeholder="-- Testo Libero (max 22 caratteri) --" oninput="updateCards()">
         </div>
 
         <div class="form-group">
@@ -484,7 +480,7 @@
             </select>
           </div>
           <label for="secondaryFree1">Testo Libero</label>
-          <input id="secondaryFree1" type="text" maxlength="22" placeholder="-- Testo Libero (max 22 caratteri) --" oninput="updateCards()">
+          <input id="secondaryFree1" type="text" maxlength="18" placeholder="-- Testo Libero (max 18 caratteri) --" oninput="updateCards()">
         </div>
       </div>
 
@@ -676,14 +672,31 @@
         mainDisplay.classList.toggle('price-promo', !freeText && selectedDropdownValue !== '50% + 50%');
         const secondaryDisplay = document.getElementById('secondaryDisplay' + card);
         secondaryDisplay.textContent = secondary;
-        secondaryDisplay.classList.toggle('secondary-promo-small', Boolean(secondaryFreeText) || secondary.length > 13);
         renderLogos(card, activeTintClass);
+        fitMainText(mainDisplay);
+        // The text above the small red band is never wider than the band. 0.95 also covers the print sizes, where
+        // the band shrinks a little more than the text.
+        fitMainText(secondaryDisplay, secondaryDisplay.nextElementSibling.getBoundingClientRect().width, 0.95);
       });
+    }
+
+    // Shrinks a one-line text only when it is wider than its box (the red band, or the given width) times `share`
+    // (6% margin by default); short texts keep their full size.
+    function fitMainText(el, boxWidth, share = 0.94) {
+      el.style.setProperty('--fit', '1');
+      const bandWidth = boxWidth || el.parentElement.getBoundingClientRect().width;
+      if (!bandWidth) return;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const textWidth = range.getBoundingClientRect().width;
+      const available = bandWidth * share;
+      if (textWidth > available) el.style.setProperty('--fit', (available / textWidth).toFixed(4));
     }
 
     function toggleCardMode() {
       const single = document.getElementById('modeSelect').value === '1';
       document.getElementById('card2').classList.toggle('disabled', single);
+      if (!single) updateCards();
       document.getElementById('printBtn').textContent = single ? 'STAMPA CARTELLO' : 'STAMPA CARTELLI';
     }
 
@@ -722,6 +735,7 @@
     // Quando la lista dei loghi personali del negozio è pronta (loghi-personalizzati.js) i menu dei posti si rifanno con i loghi.
     LoghiPersonalizzati.pronto.then(() => { createLogoControls(); updateCards(); });
     updateCards();
+    if (document.fonts) document.fonts.ready.then(updateCards);
     showBrowserWarningIfNeeded();
   </script>
   <script src="../assets/js/strumenti-stampa.js?v=20261113-1" data-cronologia="promo"></script>

@@ -186,7 +186,7 @@
     </div>
   </header>
   <!-- data dell'ultimo aggiornamento della guida: si cambia a ogni modifica (regola in AGENTS.md, Verifica delle modifiche) -->
-  <p class="aggiornamento">ultimo aggiornamento: 13 novembre 2026 · versione 1.2.80</p>
+  <p class="aggiornamento">ultimo aggiornamento: 28 novembre 2026 · versione 1.2.81</p>
 
   <nav class="indice">
     <a href="#regole">Regole comuni</a><a href="#pagina">Struttura di una pagina</a><a href="#campionario">Pannello degli strumenti</a>
@@ -410,7 +410,7 @@
     <tr><td>Tema Black Friday</td><td>pulsanti <code>.black-friday-btn</code> (cartello superiore e inferiore, <code>toggleBlackFriday(n)</code>) in Semplice, Outlet, Outlet Multi, Outlet Multi Smart, Multi Brand, Percentuale, Paletto 15x10 (Luxury)</td><td>cambia la grafica del cartello: claim laterali con <code>tema_blackfriday.png</code>, fondo a retino, riquadro rosso dei loghi arancio <code>#e89106</code>, logo in fondo arancio (<code>footer_orange.png</code>); un cartello alla volta, esclude Natale e Made in Italy sullo stesso cartello · in Last Chance il pulsante apre Black Friday Lips</td><td>TEBE e OPHILYA: non previsto</td></tr>
     <tr><td>Tema Natale</td><td>pulsanti <code>.xmas-btn</code> (<code>toggleXmas(n)</code>) nelle stesse pagine</td><td>claim laterali con <code>tema_xmas.png</code>, stelle sullo sfondo (<code>tema_xmas_stars.png</code>), logo in fondo natalizio (<code>footer_xmas.png</code>); esclude Black Friday e Made in Italy sullo stesso cartello</td><td>TEBE e OPHILYA: non previsto</td></tr>
     <tr><td>Promo stagionali</td><td>sezione PROMO STAGIONALI della dashboard: Promo Multibrand, Black Friday, Black Friday Lips, Xmas Ball</td><td>pagine di cartelli a tema, con grafica propria</td><td>TEBE e OPHILYA: nessuna sezione promo</td></tr>
-    <tr><td>Menu su misura</td><td>Promo Multibrand (fondo oro <code>#d9ad80</code>), Xmas Ball (fondo rosso <code>#9e1b22</code>)</td><td>pannello con colori e sezioni proprie al posto dei quattro blocchi standard, titolo tra due stelline ★; scheda della dashboard con l'etichetta MENU SPECIALE</td><td>eccezione voluta al pannello standard</td></tr>
+    <tr><td>Menu su misura</td><td>Promo Multibrand (fondo oro <code>#d9ad80</code>), Xmas Ball (fondo rosso <code>#9e1b22</code>)</td><td>pannello con colori e sezioni proprie al posto dei quattro blocchi standard, titolo tra due stelline ★; scheda della dashboard con l'etichetta MENU SPECIALE. Promo Multibrand (dal 28 novembre 2026, versione 1.2.81): Testo Libero della Promo Stagionale al massimo 22 caratteri, quello delle Promozioni 18; le due scritte stanno su una riga e si rimpiccioliscono solo quanto basta per restare dentro la fascia rossa (con un margine) e dentro la fascetta «ON SELECTED ITEMS» (<code>fitMainText</code>, variabile CSS <code>--fit</code>), a schermo e in stampa</td><td>eccezione voluta al pannello standard</td></tr>
     <tr><td>Loghi colorati con filtro</td><td>Promo Multibrand (<code>.tint-DEFAULT</code>, <code>.tint-20</code> … <code>.tint-90</code>)</td><td>i loghi prendono il colore della fascia di prezzo da un filtro CSS, non da <code>print-logo-colors.js</code>; avviso: stampare da Chrome desktop</td><td>eccezione voluta alle regole di stampa dei loghi</td></tr>
     <tr><td>Pagine proprie</td><td>Outlet, Outlet Multi, Multi Brand, Last Chance, Magazzino, Cartellini Promo</td><td>es. Magazzino: Area Testo con Dimensione Testo e limitatore (<code>fitText</code>), freccia di direzione</td><td>TEBE ha pagine simili ma sue (vedi sotto)</td></tr>
   </table>
